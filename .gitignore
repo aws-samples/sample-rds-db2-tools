@@ -23,3 +23,6 @@ override.tf.json
 
 # Internal AppSec record (not for public repo)
 AppSec.md
+
+# Local work, not for the public repo
+tools/lock-analysis/

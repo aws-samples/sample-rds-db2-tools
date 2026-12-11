@@ -14,7 +14,7 @@ JQ_BINARY="jq-linux-${JQ_ARCH}"
 
 # Db2 version selection — set DB2_VER before running:
 #   DB2_VER=11.5  (default) → downloads Db2 11.5.9 RT client + db211.5-tools.zip
-#   DB2_VER=12.1            → downloads Db2 12.1.4 RT client + db212.1-tools.zip
+#   DB2_VER=12.1            → downloads Db2 12.1.6 RT client + db212.1-tools.zip
 DB2_VER=${DB2_VER:-"11.5"}
 
 case "$DB2_VER" in
@@ -24,7 +24,7 @@ case "$DB2_VER" in
     TOOLS_ZIP="db211.5-tools.zip"
     ;;
   12.1)
-    DRIVER_RT="v12.1.4_linuxx64_rtcl.tar"
+    DRIVER_RT="v12.1.6_linuxx64_rtcl.tar"
     TOOLS_ZIP="db212.1-tools.zip"
     ;;
   *)

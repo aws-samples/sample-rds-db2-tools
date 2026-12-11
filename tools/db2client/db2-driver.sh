@@ -9,7 +9,7 @@ INCLUDE_OTHER_TOOLS=${INCLUDE_OTHER_TOOLS:-TRUE}
 
 # Db2 version selection — set DB2_VER before running:
 #   DB2_VER=11.5  (default) → installs Db2 11.5.9 RT client
-#   DB2_VER=12.1            → installs Db2 12.1.3 RT client
+#   DB2_VER=12.1            → installs Db2 12.1.6 RT client
 DB2_VER=${DB2_VER:-"11.5"}
 
 case "$DB2_VER" in
@@ -20,10 +20,10 @@ case "$DB2_VER" in
     DB2_VERSION_LABEL="11.5.9"
     ;;
   12.1)
-    DRIVER_RT="v12.1.4_linuxx64_rtcl.tar"
+    DRIVER_RT="v12.1.6_linuxx64_rtcl.tar"
     TOOLS_ZIP="db212.1-tools.zip"
     DB2_INSTALL_DIR="/opt/ibm/db2/V12.1"
-    DB2_VERSION_LABEL="12.1.4"
+    DB2_VERSION_LABEL="12.1.6"
     ;;
   *)
     echo "ERROR: Unsupported DB2_VER='${DB2_VER}'. Valid values: 11.5, 12.1" >&2
@@ -847,9 +847,16 @@ install_rt_client() {
     trap "sudo umount /tmp 2>/dev/null; rm -rf $work_dir" EXIT
   fi
 
-  local icrt_out
-  icrt_out=$(sudo env -i TMPDIR=/var/tmp PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-    /opt/ibm/db2/instance/db2icrt -s client "$DB2USER_NAME" 2>&1) || true
+  local icrt_out icrt_help icrt_env=(TMPDIR=/var/tmp PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin)
+  local icrt_opts=(-s client)
+  # Db2 12.1.6 db2icrt fails with DBI20196E unless -sharedgroup or -nosharedgroup is given.
+  # -nosharedgroup keeps the earlier behaviour. Older releases do not know the option.
+  # The help text is captured first: grep -q exiting early would fail the pipe under pipefail.
+  icrt_help=$(sudo env -i "${icrt_env[@]}" /opt/ibm/db2/instance/db2icrt -h 2>&1) || true
+  if grep -q -- '-nosharedgroup' <<<"$icrt_help"; then
+    icrt_opts+=(-nosharedgroup)
+  fi
+  icrt_out=$(sudo env -i "${icrt_env[@]}" /opt/ibm/db2/instance/db2icrt "${icrt_opts[@]}" "$DB2USER_NAME" 2>&1) || true
 
   if [ ! -d "/home/$DB2USER_NAME/sqllib" ]; then
     log_error "db2icrt failed — /home/$DB2USER_NAME/sqllib not found."

@@ -106,7 +106,7 @@ Step 1 — On any machine WITH internet, download all artifacts:
     Downloads everything to ./db2client-artifacts/ including:
         scripts/  — functions.sh, db2client-configure.sh, db211.5-tools.zip
                     (or db212.1-tools.zip for Db2 12.1), jq
-        drivers/  — v11.5.9_linuxx64_rtcl.tar  (or v12.1.4_linuxx64_rtcl.tar)
+        drivers/  — v11.5.9_linuxx64_rtcl.tar  (or v12.1.6_linuxx64_rtcl.tar)
 
     Note: the tools zip is only staged when INCLUDE_LICENSED_TOOLS=TRUE.
     For Graviton/arm64 targets, stage the matching jq: JQ_ARCH=arm64
